@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Fake chatgpt.com with in-memory GM_* shims. Serve the repo root and open /test/mock.html -->
+<meta charset="utf-8">
+<div id="prompt-textarea" contenteditable="true" style="border:1px solid;min-height:2em"></div>
+<button data-testid="send-button">send</button>
+<div id="log"></div>
+<script>
+  const store = {}, listeners = {};
+  window.GM_getValue = (k, d) => (k in store ? structuredClone(store[k]) : d);
+  window.GM_setValue = (k, v) => { const old = store[k]; store[k] = v; (listeners[k] || []).forEach((f) => f(k, old, v, false)); };
+  window.GM_addValueChangeListener = (k, f) => (listeners[k] ||= []).push(f);
+  window.opened = [];
+  window.GM_openInTab = (url) => opened.push(url);
+  window.store = store;
+  const input = document.getElementById('prompt-textarea');
+  document.querySelector('[data-testid="send-button"]').onclick = () => {
+    const sent = input.innerText.trim();
+    input.textContent = '';
+    const reply = document.createElement('div');
+    reply.dataset.messageAuthorRole = 'assistant';
+    document.getElementById('log').append(reply);
+    let i = 0;
+    const words = ('echo: ' + sent).split(' ');
+    const t = setInterval(() => { reply.textContent = words.slice(0, ++i).join(' '); if (i >= words.length) clearInterval(t); }, 200);
+  };
+  fetch('../ask-all.user.js').then((r) => r.text()).then((src) => new Function('location', src)({ hostname: 'chatgpt.com' }));
+</script>
