@@ -14,3 +14,6 @@
 
 ## Next step
 Run v0.1.7 in Tampermonkey with all three sites and fix what fails: `ask-all.user.js`, `test/mock.html`.
+
+## CI
+- `.github/workflows/test.yml` checks userscript syntax and `@version` through `DutchProcrastinator/workflows` (`userscript-check.yml@v1`).

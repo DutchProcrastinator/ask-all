@@ -1,0 +1,9 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: DutchProcrastinator/workflows/.github/workflows/userscript-check.yml@v1
